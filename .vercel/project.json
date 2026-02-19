@@ -1,0 +1,9 @@
+{
+  "databaseUrl": "postgresql://neondb_owner:npg_kev4J9fgLyZd@ep-delicate-meadow-aeg8mnd9.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require",
+  "projectId": "prj_gTjOfsLuzBOyWQ8MeGPykS27Njnr",
+  "projectName": "pin-cha-coffee",
+  "lastDeployId": "dpl_7YuexP54dd2AhSYBtcBszjhpofvv",
+  "lastDeployUrl": "https://pin-cha-coffee-julien-atanassovs-projects.vercel.app",
+  "lastDeployState": "INITIALIZING",
+  "lastDeployAt": "1771516736910"
+}

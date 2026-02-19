@@ -1,4 +1,5 @@
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
+import { useSEO, schemas } from '../lib/seo';
 
 const values = [
   {
@@ -30,10 +31,22 @@ const timeline = [
   { year: '2026', title: 'Aujourd\'hui', text: 'Plus de 200 références, 15 pays d\'origine, et une communauté de passionnés grandissante.' },
 ];
 
-export default function AboutPage({ setCurrentPage }) {
+export default function AboutPage({ setCurrentPage, navigate }) {
   const [ref1, isVisible1] = useScrollAnimation(0.05);
   const [ref2, isVisible2] = useScrollAnimation(0.05);
   const [ref3, isVisible3] = useScrollAnimation(0.05);
+
+  useSEO({
+    title: 'Notre Histoire — La Maison Pin Cha Coffee',
+    description: 'Découvrez l\'histoire de Pin Cha Coffee : notre passion pour les vins, cafés de spécialité et cigares premium. Sourcing éthique, artisanat et excellence depuis 2024.',
+    canonical: 'https://pinchacoffee.com/notre-histoire',
+    jsonLd: [
+      schemas.breadcrumb([
+        { name: 'Accueil', url: 'https://pinchacoffee.com/' },
+        { name: 'Notre Histoire', url: 'https://pinchacoffee.com/notre-histoire' },
+      ]),
+    ],
+  });
 
   return (
     <main className="pt-24 pb-0 min-h-screen">

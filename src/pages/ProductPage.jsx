@@ -1,16 +1,40 @@
 import { useState } from 'react';
 import { useCart } from '../store/CartContext';
 import { useCollection } from '../hooks/useCollection';
+import { useSEO, schemas } from '../lib/seo';
 import ProductCard from '../components/ProductCard';
 
-export default function ProductPage({ product, setCurrentPage, setSelectedProduct }) {
+export default function ProductPage({ product, productSlug, setCurrentPage, setSelectedProduct, navigate }) {
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
   const { addItem } = useCart();
   const { items: allProducts } = useCollection('products');
 
-  if (!product) return null;
+  if (!product) return (
+    <main className="pt-24 pb-20 min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="font-display text-3xl font-bold mb-4">Produit non trouvé</h1>
+        <a href="#/boutique" className="text-[var(--color-gold)] hover:underline">← Retour à la boutique</a>
+      </div>
+    </main>
+  );
+
+  useSEO({
+    title: `${product.name} — ${product.category === 'cafes' ? 'Café' : product.category === 'vins' ? 'Vin' : product.category === 'cigares' ? 'Cigare' : 'Produit'}`,
+    description: product.description?.substring(0, 160) || `Achetez ${product.name} chez Pin Cha Coffee. ${product.origin ? `Origine : ${product.origin}.` : ''} Livraison soignée en France.`,
+    canonical: `https://pinchacoffee.com/produit/${product.id}`,
+    type: 'product',
+    image: product.image,
+    jsonLd: [
+      schemas.breadcrumb([
+        { name: 'Accueil', url: 'https://pinchacoffee.com/' },
+        { name: 'Boutique', url: 'https://pinchacoffee.com/boutique' },
+        { name: product.name, url: `https://pinchacoffee.com/produit/${product.id}` },
+      ]),
+      schemas.product(product),
+    ],
+  });
 
   const handleAddToCart = () => {
     setIsAdding(true);

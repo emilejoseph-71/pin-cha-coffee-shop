@@ -1,65 +1,102 @@
 import { useState, useEffect } from 'react';
 import { useCart } from '../store/CartContext';
 
-export default function Navbar({ currentPage, setCurrentPage, setCartOpen }) {
+const navLinks = [
+  { label: 'Accueil', href: '#/' },
+  {
+    label: 'Nos Univers',
+    children: [
+      { label: '☕ Cafés', href: '#/cafes', desc: 'Torréfaction artisanale, single origin' },
+      { label: '🍷 Vins', href: '#/vins', desc: 'Grands crus, bio, naturels' },
+      { label: '🚬 Cigares', href: '#/cigares', desc: 'Cubains, premium, coffrets' },
+    ],
+  },
+  { label: 'Boutique', href: '#/boutique' },
+  { label: 'Blog', href: '#/blog' },
+  { label: 'Notre Histoire', href: '#/notre-histoire' },
+  { label: 'Contact', href: '#/contact' },
+];
+
+export default function Navbar({ currentPage, setCurrentPage, setCartOpen, navigate }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { itemCount } = useCart();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { items } = useCart();
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const handler = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
   }, []);
 
-  const navLinks = [
-    { id: 'home', label: 'Accueil' },
-    { id: 'shop', label: 'Boutique' },
-    { id: 'about', label: 'Notre Histoire' },
-    { id: 'contact', label: 'Contact' },
-  ];
-
-  const navigate = (page) => {
-    setCurrentPage(page);
-    setMobileOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const isHome = currentPage === 'home' || currentPage === undefined;
+  const bgClass = scrolled || !isHome
+    ? 'bg-[var(--color-espresso)]/95 backdrop-blur-md shadow-lg'
+    : 'bg-transparent';
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-      scrolled
-        ? 'bg-[var(--color-espresso)]/95 backdrop-blur-md shadow-lg py-3'
-        : 'bg-transparent py-5'
-    }`}>
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${bgClass}`}>
+      <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between" aria-label="Navigation principale">
         {/* Logo */}
-        <button onClick={() => navigate('home')} className="flex items-center gap-3 group">
+        <a href="#/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-gold)] to-[var(--color-gold-dark)] flex items-center justify-center text-[var(--color-espresso)] font-display font-bold text-lg group-hover:scale-110 transition-transform">
             P
           </div>
-          <div className="flex flex-col">
-            <span className="font-display text-xl font-semibold text-white tracking-wide leading-tight">
-              Pin Cha
-            </span>
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[var(--color-gold)] font-body">
-              Coffee · Vins · Cigares
-            </span>
+          <div>
+            <span className="font-display text-xl font-semibold text-white">Pin Cha</span>
+            <span className="hidden sm:block text-[var(--color-gold)]/60 text-[10px] uppercase tracking-[0.3em]">Coffee</span>
           </div>
-        </button>
+        </a>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map(link => (
-            <button
-              key={link.id}
-              onClick={() => navigate(link.id)}
-              className={`text-sm uppercase tracking-[0.15em] font-body font-medium transition-all duration-300 hover:text-[var(--color-gold)] ${
-                currentPage === link.id ? 'text-[var(--color-gold)]' : 'text-white/80'
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
+        <div className="hidden lg:flex items-center gap-8">
+          {navLinks.map((link) =>
+            link.children ? (
+              <div
+                key={link.label}
+                className="relative"
+                onMouseEnter={() => setDropdownOpen(true)}
+                onMouseLeave={() => setDropdownOpen(false)}
+              >
+                <button className="text-white/80 hover:text-[var(--color-gold)] transition-colors text-sm uppercase tracking-wider font-medium flex items-center gap-1">
+                  {link.label}
+                  <svg className={`w-3 h-3 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                {dropdownOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-72 bg-[var(--color-espresso-light)] rounded-xl shadow-2xl border border-white/10 overflow-hidden animate-fade-in">
+                    {link.children.map((child) => (
+                      <a
+                        key={child.href}
+                        href={child.href}
+                        className="flex items-start gap-3 px-5 py-4 hover:bg-white/5 transition-colors"
+                      >
+                        <span className="text-xl">{child.label.split(' ')[0]}</span>
+                        <div>
+                          <span className="text-white font-medium text-sm">{child.label.split(' ').slice(1).join(' ')}</span>
+                          <p className="text-white/50 text-xs mt-0.5">{child.desc}</p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`text-sm uppercase tracking-wider font-medium transition-colors ${
+                  (link.href === '#/' && isHome) || link.href === `#/${currentPage}`
+                    ? 'text-[var(--color-gold)]'
+                    : 'text-white/80 hover:text-[var(--color-gold)]'
+                }`}
+              >
+                {link.label}
+              </a>
+            )
+          )}
         </div>
 
         {/* Right side */}
@@ -67,50 +104,76 @@ export default function Navbar({ currentPage, setCurrentPage, setCartOpen }) {
           {/* Cart */}
           <button
             onClick={() => setCartOpen(true)}
-            className="relative p-2 text-white hover:text-[var(--color-gold)] transition-colors"
+            className="relative p-2 text-white/80 hover:text-[var(--color-gold)] transition-colors"
+            aria-label={`Panier (${itemCount} articles)`}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
             {itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--color-burgundy)] text-white text-xs rounded-full flex items-center justify-center font-bold animate-bounce">
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--color-gold)] text-[var(--color-espresso)] text-xs font-bold rounded-full flex items-center justify-center">
                 {itemCount}
               </span>
             )}
           </button>
 
-          {/* Mobile menu toggle */}
+          {/* Mobile toggle */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 text-white"
+            className="lg:hidden p-2 text-white/80 hover:text-[var(--color-gold)] transition-colors"
+            aria-label="Menu"
           >
-            <div className="w-6 flex flex-col gap-1.5">
-              <span className={`block h-0.5 bg-current transition-all duration-300 ${mobileOpen ? 'rotate-45 translate-y-2' : ''}`} />
-              <span className={`block h-0.5 bg-current transition-all duration-300 ${mobileOpen ? 'opacity-0' : ''}`} />
-              <span className={`block h-0.5 bg-current transition-all duration-300 ${mobileOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-            </div>
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              {mobileOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
           </button>
         </div>
-      </div>
+      </nav>
 
       {/* Mobile Menu */}
-      <div className={`md:hidden transition-all duration-500 overflow-hidden ${
-        mobileOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
-      }`}>
-        <div className="bg-[var(--color-espresso)] border-t border-[var(--color-gold)]/20 px-6 py-4 flex flex-col gap-3">
-          {navLinks.map(link => (
-            <button
-              key={link.id}
-              onClick={() => navigate(link.id)}
-              className={`text-left text-sm uppercase tracking-[0.15em] font-body py-2 transition-colors ${
-                currentPage === link.id ? 'text-[var(--color-gold)]' : 'text-white/70 hover:text-white'
-              }`}
+      {mobileOpen && (
+        <div className="lg:hidden bg-[var(--color-espresso)] border-t border-white/10 animate-fade-in">
+          <div className="max-w-7xl mx-auto px-6 py-6 space-y-1">
+            {navLinks.map((link) =>
+              link.children ? (
+                <div key={link.label} className="space-y-1">
+                  <span className="block px-4 py-2 text-white/50 text-xs uppercase tracking-wider">{link.label}</span>
+                  {link.children.map((child) => (
+                    <a
+                      key={child.href}
+                      href={child.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block px-4 py-3 text-white/80 hover:text-[var(--color-gold)] hover:bg-white/5 rounded-lg transition-colors"
+                    >
+                      {child.label}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block px-4 py-3 text-white/80 hover:text-[var(--color-gold)] hover:bg-white/5 rounded-lg transition-colors text-sm uppercase tracking-wider"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
+            <a
+              href="#/offres-exclusives"
+              onClick={() => setMobileOpen(false)}
+              className="block px-4 py-3 text-[var(--color-gold)] font-medium hover:bg-white/5 rounded-lg transition-colors"
             >
-              {link.label}
-            </button>
-          ))}
+              🎁 Offres Exclusives
+            </a>
+          </div>
         </div>
-      </div>
-    </nav>
+      )}
+    </header>
   );
 }

@@ -1,10 +1,23 @@
 import { useState } from 'react';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
+import { useSEO, schemas } from '../lib/seo';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [ref, isVisible] = useScrollAnimation(0.05);
+
+  useSEO({
+    title: 'Contact — Nous Contacter',
+    description: 'Contactez Pin Cha Coffee : questions, conseils personnalisés, service client. 42 Rue du Faubourg Saint-Honoré, 75008 Paris. Tél : +33 1 42 65 00 00.',
+    canonical: 'https://pinchacoffee.com/contact',
+    jsonLd: [
+      schemas.breadcrumb([
+        { name: 'Accueil', url: 'https://pinchacoffee.com/' },
+        { name: 'Contact', url: 'https://pinchacoffee.com/contact' },
+      ]),
+    ],
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();

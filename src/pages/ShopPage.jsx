@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useCollection } from '../hooks/useCollection';
+import { useSEO, schemas } from '../lib/seo';
 import ProductCard from '../components/ProductCard';
 
 const categoryFilters = [
@@ -18,11 +19,23 @@ const sortOptions = [
   { value: 'name', label: 'Alphabétique' },
 ];
 
-export default function ShopPage({ setCurrentPage, setSelectedProduct, initialCategory = 'all' }) {
+export default function ShopPage({ setCurrentPage, setSelectedProduct, initialCategory = 'all', navigate }) {
   const { items: products, loading } = useCollection('products');
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState('featured');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useSEO({
+    title: 'Boutique — Vins, Cafés de Spécialité & Cigares Premium',
+    description: 'Explorez notre boutique en ligne : vins d\'exception, cafés de spécialité torréfiés artisanalement et cigares premium. Livraison soignée en France.',
+    canonical: 'https://pinchacoffee.com/boutique',
+    jsonLd: [
+      schemas.breadcrumb([
+        { name: 'Accueil', url: 'https://pinchacoffee.com/' },
+        { name: 'Boutique', url: 'https://pinchacoffee.com/boutique' },
+      ]),
+    ],
+  });
 
   const filtered = useMemo(() => {
     let result = [...products];
